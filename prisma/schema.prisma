@@ -1,0 +1,478 @@
+// AZREN SOCIAL HUB – relational schema
+// Times are stored in UTC; the UI renders them in Asia/Kuala_Lumpur.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Platform {
+  FACEBOOK_PROFILE
+  FACEBOOK_PAGE
+  INSTAGRAM
+  THREADS
+  YOUTUBE
+  TIKTOK
+}
+
+enum AccountStatus {
+  CONNECTED
+  EXPIRED
+  ERROR
+  DISCONNECTED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum MediaCategory {
+  VIDEOS
+  IMAGES
+  POSTERS
+  THUMBNAILS
+  REELS
+  EDUCATIONAL
+  PERSONAL_BRANDING
+  MENTAL_HEALTH
+}
+
+enum MediaSource {
+  UPLOAD
+  HIGGSFIELD
+  THUMBNAIL_STUDIO
+  FRAME_EXTRACT
+  REPURPOSE
+}
+
+enum ContentType {
+  TEXT
+  IMAGE
+  CAROUSEL
+  VIDEO
+  SHORT_VIDEO
+}
+
+/// Aggregate status of a post across all its platforms.
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  PARTIALLY_PUBLISHED
+  FAILED
+  REQUIRES_MANUAL_ACTION
+}
+
+/// Status of one platform target of a post.
+enum PlatformStatus {
+  DRAFT
+  SCHEDULED
+  QUEUED
+  PUBLISHING
+  PROCESSING
+  PUBLISHED
+  FAILED
+  REQUIRES_MANUAL_ACTION
+  CANCELLED
+}
+
+enum JobType {
+  PUBLISH
+  STATUS_CHECK
+  ANALYTICS_SYNC
+  TOKEN_REFRESH
+  HIGGSFIELD_POLL
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum LogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+enum GenerationStatus {
+  ESTIMATED
+  QUEUED
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  NSFW
+  CANCELED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings          UserSettings?
+  socialAccounts    SocialAccount[]
+  mediaAssets       MediaAsset[]
+  posts             Post[]
+  thumbnails        Thumbnail[]
+  aiGenerations     AIContentGeneration[]
+  higgsfieldJobs    HiggsfieldGeneration[]
+  writingStyles     WritingStyle[]
+  notifications     Notification[]
+}
+
+model UserSettings {
+  id                        String     @id @default(cuid())
+  userId                    String     @unique
+  user                      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timezone                  String     @default("Asia/Kuala_Lumpur")
+  brandName                 String?
+  brandHandle               String?
+  brandLogoAssetId          String?
+  defaultPlatforms          Platform[]
+  defaultTone               String     @default("PROFESSIONAL")
+  defaultLanguage           String     @default("en")
+  reducedMotion             Boolean    @default(false)
+  aiMonthlyLimitUsd         Decimal    @default(10) @db.Decimal(10, 4)
+  higgsfieldMonthlyLimitUsd Decimal    @default(20) @db.Decimal(10, 4)
+  notifyOnFailure           Boolean    @default(true)
+  updatedAt                 DateTime   @updatedAt
+}
+
+model WritingStyle {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  tone         String
+  instructions String
+  sample       String?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model SocialAccount {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform     Platform
+  externalId   String
+  name         String
+  username     String?
+  avatarUrl    String?
+  /// e.g. BUSINESS, MEDIA_CREATOR, PERSONAL, PAGE, CHANNEL, MANUAL
+  accountType  String?
+  status       AccountStatus @default(CONNECTED)
+  scopes       String[]
+  metadata     Json?
+  lastTestedAt DateTime?
+  lastError    String?
+  connectedAt  DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  token         SocialToken?
+  postPlatforms PostPlatform[]
+
+  @@unique([platform, externalId])
+}
+
+/// OAuth tokens, AES-256-GCM encrypted at rest. Never returned to the client.
+model SocialToken {
+  id               String        @id @default(cuid())
+  accountId        String        @unique
+  account          SocialAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accessTokenEnc   String
+  refreshTokenEnc  String?
+  tokenType        String?
+  expiresAt        DateTime?
+  refreshExpiresAt DateTime?
+  updatedAt        DateTime      @updatedAt
+}
+
+/// Short-lived OAuth state for CSRF protection and PKCE.
+model OAuthState {
+  state        String   @id
+  platform     Platform
+  codeVerifier String?
+  returnTo     String?
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+}
+
+model MediaAsset {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         MediaType
+  category     MediaCategory @default(IMAGES)
+  source       MediaSource   @default(UPLOAD)
+  name         String
+  originalName String?
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  durationSec  Float?
+  storageKey   String        @unique
+  /// Storage key of a poster frame for videos
+  posterKey    String?
+  checksum     String?
+  tags         String[]
+  meta         Json?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  postMedia  PostMedia[]
+  thumbnails Thumbnail[] @relation("ThumbnailAsset")
+
+  @@index([userId, type])
+  @@index([userId, category])
+}
+
+model Post {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String?
+  caption      String      @default("")
+  description  String?
+  hashtags     String[]
+  cta          String?
+  location     String?
+  firstComment String?
+  contentType  ContentType @default(IMAGE)
+  status       PostStatus  @default(DRAFT)
+  scheduledAt  DateTime?
+  publishedAt  DateTime?
+  /// Repurposing: the post this variation was generated from
+  sourcePostId String?
+  sourcePost   Post?       @relation("Repurpose", fields: [sourcePostId], references: [id], onDelete: SetNull)
+  variations   Post[]      @relation("Repurpose")
+  /// Repurposed variations require explicit approval before they can be scheduled.
+  needsApproval Boolean    @default(false)
+  approvedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  media      PostMedia[]
+  platforms  PostPlatform[]
+  thumbnails Thumbnail[]
+  logs       PublishingLog[]
+
+  @@index([userId, status])
+  @@index([scheduledAt])
+}
+
+model PostMedia {
+  id      String     @id @default(cuid())
+  postId  String
+  post    Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  assetId String
+  asset   MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  order   Int        @default(0)
+
+  @@unique([postId, assetId])
+}
+
+/// One platform target of a post with its own caption and settings.
+model PostPlatform {
+  id                 String         @id @default(cuid())
+  postId             String
+  post               Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  platform           Platform
+  accountId          String?
+  account            SocialAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  enabled            Boolean        @default(true)
+  title              String?
+  caption            String         @default("")
+  description        String?
+  hashtags           String[]
+  firstComment       String?
+  /// Platform-specific options (privacy, TikTok mode, YouTube category, cover timestamp …)
+  settings           Json?
+  thumbnailId        String?
+  thumbnail          Thumbnail?     @relation(fields: [thumbnailId], references: [id], onDelete: SetNull)
+  status             PlatformStatus @default(DRAFT)
+  /// Adapter state between publish steps (container ids, publish ids …)
+  state              Json?
+  externalPostId     String?
+  publishedUrl       String?
+  platformResponse   Json?
+  errorMessage       String?
+  warnings           String[]
+  attempts           Int            @default(0)
+  lastAttemptAt      DateTime?
+  publishedAt        DateTime?
+  manualInstructions String?
+  manualCompletedAt  DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  jobs      ScheduledJob[]
+  logs      PublishingLog[]
+  analytics Analytics[]
+
+  @@unique([postId, platform])
+  @@index([status])
+}
+
+model ScheduledJob {
+  id             String        @id @default(cuid())
+  type           JobType
+  status         JobStatus     @default(PENDING)
+  postPlatformId String?
+  postPlatform   PostPlatform? @relation(fields: [postPlatformId], references: [id], onDelete: Cascade)
+  /// e.g. HiggsfieldGeneration id or SocialAccount id
+  refId          String?
+  runAt          DateTime
+  attempts       Int           @default(0)
+  maxAttempts    Int           @default(3)
+  lockedAt       DateTime?
+  lockedBy       String?
+  lastError      String?
+  payload        Json?
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, runAt])
+  @@index([postPlatformId])
+}
+
+model PublishingLog {
+  id             String        @id @default(cuid())
+  postId         String?
+  post           Post?         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postPlatformId String?
+  postPlatform   PostPlatform? @relation(fields: [postPlatformId], references: [id], onDelete: Cascade)
+  platform       Platform?
+  level          LogLevel      @default(INFO)
+  event          String
+  message        String
+  data           Json?
+  createdAt      DateTime      @default(now())
+
+  @@index([postId])
+  @@index([createdAt])
+}
+
+model Thumbnail {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId        String?
+  post          Post?          @relation(fields: [postId], references: [id], onDelete: SetNull)
+  /// Rendered image asset
+  assetId       String
+  asset         MediaAsset     @relation("ThumbnailAsset", fields: [assetId], references: [id], onDelete: Cascade)
+  sourceAssetId String?
+  template      String
+  width         Int
+  height        Int
+  /// Editor layers (text, logo, subtitle, crop) so a thumbnail can be re-edited
+  design        Json?
+  createdAt     DateTime       @default(now())
+
+  postPlatforms PostPlatform[]
+}
+
+model AIContentGeneration {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action       String
+  tone         String?
+  platforms    String[]
+  input        Json
+  output       Json?
+  provider     String
+  model        String?
+  isDemo       Boolean  @default(false)
+  inputTokens  Int?
+  outputTokens Int?
+  costUsd      Decimal  @default(0) @db.Decimal(10, 6)
+  error        String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model HiggsfieldGeneration {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind             MediaType
+  modelId          String
+  endpoint         String
+  prompt           String
+  params           Json
+  category         MediaCategory    @default(IMAGES)
+  status           GenerationStatus @default(ESTIMATED)
+  requestId        String?          @unique
+  idempotencyKey   String           @unique
+  estimatedCostUsd Decimal?         @db.Decimal(10, 4)
+  /// Charged amount: equals the estimate once completed (failed/nsfw are not charged)
+  chargedUsd       Decimal?         @db.Decimal(10, 4)
+  outputUrls       Json?
+  assetIds         String[]
+  error            String?
+  pollCount        Int              @default(0)
+  createdAt        DateTime         @default(now())
+  submittedAt      DateTime?
+  completedAt      DateTime?
+
+  @@index([userId, createdAt])
+}
+
+/// Metric snapshot. A NULL column means "not available from this platform", which is different from 0.
+model Analytics {
+  id             String       @id @default(cuid())
+  postPlatformId String
+  postPlatform   PostPlatform @relation(fields: [postPlatformId], references: [id], onDelete: Cascade)
+  fetchedAt      DateTime     @default(now())
+  views          Int?
+  impressions    Int?
+  reach          Int?
+  likes          Int?
+  comments       Int?
+  shares         Int?
+  saves          Int?
+  clicks         Int?
+  watchTimeSec   Float?
+  raw            Json?
+  error          String?
+
+  @@index([postPlatformId, fetchedAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model RateLimitBucket {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
