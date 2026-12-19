@@ -18,8 +18,7 @@ export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => api<Me>("
 export const useIntegrations = () => useQuery({ queryKey: ["integrations"], queryFn: () => api<Integrations>("/api/integrations"), staleTime: 5 * 60_000 });
 
 /** True after the first client render – use to gate data that may already be cached when a Suspense subtree hydrates. */
+const noopSubscribe = () => () => {};
 export function useMounted() {
-  const [m, setM] = React.useState(false);
-  React.useEffect(() => setM(true), []);
-  return m;
+  return React.useSyncExternalStore(noopSubscribe, () => true, () => false);
 }

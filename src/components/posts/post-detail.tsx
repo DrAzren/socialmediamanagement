@@ -91,7 +91,7 @@ export function PostDetail({ id }: { id: string }) {
                 <div className="grid grid-cols-3 gap-2">
                   {post.media.map((m) => (
                     <a key={m.id} href={`${m.url}?download=1`} className="group relative aspect-square overflow-hidden rounded-lg bg-surface-3 ring-1 ring-border" title={`Download ${m.name}`}>
-                      {m.posterUrl && <img src={m.posterUrl} alt={m.name} className="size-full object-cover" />} {/* eslint-disable-line @next/next/no-img-element */}
+                      {m.posterUrl && <img src={m.posterUrl} alt={m.name} className="size-full object-cover" />} { }
                       <span className="absolute inset-0 grid place-items-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100"><Download className="size-4" /></span>
                     </a>
                   ))}

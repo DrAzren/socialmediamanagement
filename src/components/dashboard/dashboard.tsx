@@ -281,7 +281,7 @@ export function Thumb({ post, className }: { post: Post; className?: string }) {
   return (
     <div className={cn("relative size-11 shrink-0 overflow-hidden rounded-lg bg-surface-3 ring-1 ring-border", className)}>
       {m?.posterUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={m.posterUrl} alt="" className="size-full object-cover" loading="lazy" />
       ) : (
         <div className="grid size-full place-items-center text-subtle"><FileText className="size-4" /></div>

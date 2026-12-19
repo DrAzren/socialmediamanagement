@@ -208,7 +208,7 @@ function ComposerInner({ init, defaultTone, defaultLanguage, brand }: { init: Re
                 <Reorder.Group axis="x" values={s.media} onReorder={(m) => dispatch({ type: "media", media: m })} className="flex gap-3 overflow-x-auto pb-1">
                   {s.media.map((m, i) => (
                     <Reorder.Item key={m.id} value={m} className="group relative w-36 shrink-0 cursor-grab overflow-hidden rounded-xl bg-surface-3 ring-1 ring-border active:cursor-grabbing" whileDrag={{ scale: 1.04, zIndex: 10 }}>
-                      {m.posterUrl ? <img src={m.posterUrl} alt={m.name} className="pointer-events-none aspect-square w-full object-cover" /> : <div className="aspect-square" />} {/* eslint-disable-line @next/next/no-img-element */}
+                      {m.posterUrl ? <img src={m.posterUrl} alt={m.name} className="pointer-events-none aspect-square w-full object-cover" /> : <div className="aspect-square" />} { }
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-6 text-[10px] leading-tight text-white/80">
                         <div className="truncate font-medium text-white">{m.name}</div>
                         {m.width && m.height ? `${m.width}×${m.height} · ${ratioLabel(m.width, m.height)}` : ""}{m.durationSec ? ` · ${fmtDur(m.durationSec)}` : ""} · {fmtBytes(m.sizeBytes)}

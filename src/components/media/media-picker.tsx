@@ -59,7 +59,7 @@ export function MediaPicker({ open, onOpenChange, onPick, multiple = true, type:
           return (
             <motion.button key={a.id} type="button" whileHover={{ y: -2 }} onClick={() => toggle(a)} className={cn("group relative aspect-square overflow-hidden rounded-xl bg-surface-3 text-left ring-1 transition-all ring-focus", idx >= 0 ? "ring-2 ring-violet-400" : "ring-border hover:ring-border-strong")}>
               {a.posterUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img src={a.posterUrl} alt={a.name} className="size-full object-cover" loading="lazy" />
               ) : <div className="grid size-full place-items-center text-subtle"><Film className="size-6" /></div>}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-2 pt-6">

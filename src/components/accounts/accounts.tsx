@@ -140,7 +140,7 @@ function AccountRow({ a, slug, configured }: { a: Account; slug: Slug | null; co
   const [confirm, setConfirm] = React.useState<null | "disconnect" | "remove">(null);
   const test = useMutation({
     mutationFn: () => api<{ ok: boolean; error?: string; details?: Record<string, unknown> }>(`/api/accounts/${a.id}/test`, { method: "POST" }),
-    onSuccess: (r) => { r.ok ? toast.success(`${a.name}: connection OK`) : toast.error(`${a.name}: test failed`, { description: r.error }); qc.invalidateQueries({ queryKey: ["accounts"] }); },
+    onSuccess: (r) => { if (r.ok) toast.success(`${a.name}: connection OK`); else toast.error(`${a.name}: test failed`, { description: r.error }); qc.invalidateQueries({ queryKey: ["accounts"] }); },
     onError: (e) => toast.error(errMsg(e)),
   });
   const del = useMutation({

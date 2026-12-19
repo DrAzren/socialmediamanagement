@@ -50,7 +50,7 @@ export function ThumbnailStudio() {
   // preselect from ?asset=
   const preId = params.get("asset");
   const { data: pre } = useQuery({ queryKey: ["media", "one", preId], queryFn: async () => (await api<{ items: Asset[] }>("/api/media?take=200")).items.find((a) => a.id === preId) ?? null, enabled: Boolean(preId) });
-  React.useEffect(() => { if (pre) pick("bg", pre); }, [pre]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (pre) pick("bg", pre); }, [pre]);
 
   // brand handle default
   React.useEffect(() => {
@@ -310,7 +310,7 @@ function SavedThumbs() {
       <CardBody className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {data.items.slice(0, 12).map((x) => (
           <a key={x.id} href={`${x.asset.url}?download=1`} className="group overflow-hidden rounded-lg bg-surface-3 ring-1 ring-border hover:ring-border-strong" title="Download">
-            <img src={x.asset.url} alt="" className="aspect-video w-full object-cover" /> {/* eslint-disable-line @next/next/no-img-element */}
+            <img src={x.asset.url} alt="" className="aspect-video w-full object-cover" /> { }
             <div className="px-2 py-1 text-[10px] text-muted">{TEMPLATES.find((t) => t.id === x.template)?.label ?? x.template}</div>
           </a>
         ))}

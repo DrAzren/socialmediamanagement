@@ -40,7 +40,7 @@ export function ThumbnailPicker({ open, onOpenChange, platform, onPick }: { open
         {isLoading && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-video" />)}
         {data?.items.map((t) => (
           <button key={t.id} type="button" onClick={() => { onPick({ id: t.id, url: t.asset.url }); onOpenChange(false); }} className={cn("group overflow-hidden rounded-xl bg-surface-3 text-left ring-1 ring-border transition hover:ring-violet-400 ring-focus")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={t.asset.url} alt="" className="aspect-video w-full object-cover" />
             <div className="px-2 py-1.5 text-[11px] text-muted">{t.template} · {t.width}×{t.height}</div>
           </button>

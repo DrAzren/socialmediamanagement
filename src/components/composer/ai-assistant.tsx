@@ -50,6 +50,7 @@ export function AIAssistant({ open, onOpenChange, platforms, text, topic, mediaC
 
   const usesText = ["rewrite", "shorten", "expand", "translate_ms_en", "translate_en_ms", "adapt"].includes(action);
   const targets = action === "youtube_title" ? (["YOUTUBE"] as PlatformId[]) : platforms.length ? platforms : (["INSTAGRAM"] as PlatformId[]);
+  const targetsKey = targets.join(",");
   const body = React.useMemo(() => ({
     action, tone, language, styleId: styleId || undefined,
     platforms: targets,
@@ -57,7 +58,7 @@ export function AIAssistant({ open, onOpenChange, platforms, text, topic, mediaC
     text: usesText ? input : text,
     mediaContext: mediaContext || undefined,
     count: 1,
-  }), [action, tone, language, styleId, targets.join(","), input, text, topic, mediaContext, usesText]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [action, tone, language, styleId, targetsKey, input, text, topic, mediaContext, usesText]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { data: est, isFetching: estimating } = useQuery({
     queryKey: ["ai-estimate", body],

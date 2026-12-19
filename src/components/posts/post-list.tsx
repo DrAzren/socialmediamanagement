@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, Copy, ExternalLink, FileText, Pencil, Search, Send, ShieldCheck, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, FileText, Pencil, Search, Send, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, errMsg } from "@/lib/client/api";
 import type { Post } from "@/lib/client/types";

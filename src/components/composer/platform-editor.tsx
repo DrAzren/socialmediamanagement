@@ -160,7 +160,7 @@ function ThumbnailSection({ platform, s, locked, onChange }: { platform: Platfor
         )}
       </div>
       {o.thumbnailUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={o.thumbnailUrl} alt="Selected thumbnail" className="mt-3 h-24 rounded-lg object-cover ring-1 ring-border" />
       )}
       {!canCustom && meta.thumbnail.mode === "cover-image" && <div className="mt-2 text-[11px] text-subtle">Add a video to set a custom Reel cover.</div>}
@@ -200,7 +200,7 @@ function TikTokSettings({ s, accountId, settings, setting }: { s: ComposerState;
           {error && <div className="flex items-center gap-2 text-xs text-rose-300"><AlertCircle className="size-3.5" /> Could not load TikTok creator info. <button type="button" className="underline" onClick={() => refetch()}>Retry</button></div>}
           {info && (
             <div className="flex items-center gap-2 text-xs text-muted">
-              {info.creator_avatar_url && <img src={info.creator_avatar_url} alt="" className="size-6 rounded-full" />} {/* eslint-disable-line @next/next/no-img-element */}
+              {info.creator_avatar_url && <img src={info.creator_avatar_url} alt="" className="size-6 rounded-full" />} { }
               Posting to <b className="text-fg">{info.creator_nickname ?? info.creator_username}</b> · max {info.max_video_post_duration_sec}s per video
             </div>
           )}

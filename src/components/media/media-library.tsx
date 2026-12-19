@@ -15,7 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState, SegTabs, Skeleton, Tip } from "@/components/ui/misc";
+import { EmptyState, SegTabs, Skeleton } from "@/components/ui/misc";
 import { Dialog } from "@/components/ui/dialog";
 import { Dropzone } from "./dropzone";
 
@@ -88,7 +88,7 @@ export function MediaLibrary() {
                 <motion.button layout key={a.id} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ delay: Math.min(i, 20) * 0.02 }} whileHover={{ y: -3 }}
                   onClick={() => setSelected(a)} className="group overflow-hidden rounded-2xl border border-border bg-surface text-left ring-focus hover:border-border-strong">
                   <div className="relative aspect-square overflow-hidden bg-surface-3">
-                    {a.posterUrl ? <img src={a.posterUrl} alt={a.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center text-subtle"><Film className="size-8" /></div>} {/* eslint-disable-line @next/next/no-img-element */}
+                    {a.posterUrl ? <img src={a.posterUrl} alt={a.name} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center text-subtle"><Film className="size-8" /></div>} { }
                     {a.type === "VIDEO" && <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[10px]">{a.durationSec ? fmtDur(a.durationSec) : "VIDEO"}</span>}
                     {a.source !== "UPLOAD" && <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px]">{a.source === "HIGGSFIELD" ? <Sparkles className="size-3 text-fuchsia-300" /> : <Frame className="size-3 text-cyan-300" />}{SOURCE_LABEL[a.source]}</span>}
                   </div>
@@ -107,7 +107,7 @@ export function MediaLibrary() {
           <Card className="overflow-hidden">
             {data?.items.map((a) => (
               <button key={a.id} onClick={() => setSelected(a)} className="flex w-full items-center gap-4 border-b border-border/70 px-4 py-2.5 text-left last:border-0 hover:bg-white/[0.02]">
-                <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-surface-3">{a.posterUrl && <img src={a.posterUrl} alt="" className="size-full object-cover" />}</div> {/* eslint-disable-line @next/next/no-img-element */}
+                <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-surface-3">{a.posterUrl && <img src={a.posterUrl} alt="" className="size-full object-cover" />}</div> { }
                 <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{a.name}</div><div className="text-xs text-muted">{CATEGORY_LABEL[a.category]} · {SOURCE_LABEL[a.source]}{a.tags.length ? ` · ${a.tags.map((t) => `#${t}`).join(" ")}` : ""}</div></div>
                 <div className="hidden w-28 text-xs text-muted md:block">{a.width && a.height ? `${a.width}×${a.height}` : "—"}</div>
                 <div className="hidden w-16 text-xs text-muted md:block">{a.durationSec ? fmtDur(a.durationSec) : "—"}</div>
@@ -180,7 +180,7 @@ function AssetDialog({ asset, onClose, onChanged }: { asset: LibAsset | null; on
       {a && (
         <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
           <div className="grid max-h-[60vh] place-items-center overflow-hidden rounded-xl bg-black">
-            {a.type === "VIDEO" ? <video src={a.url} poster={a.posterUrl ?? undefined} controls playsInline className="max-h-[60vh] w-full" /> : <img src={a.url} alt={a.name} className="max-h-[60vh] w-full object-contain" />} {/* eslint-disable-line @next/next/no-img-element */}
+            {a.type === "VIDEO" ? <video src={a.url} poster={a.posterUrl ?? undefined} controls playsInline className="max-h-[60vh] w-full" /> : <img src={a.url} alt={a.name} className="max-h-[60vh] w-full object-contain" />} { }
           </div>
           <div className="space-y-4">
             <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>

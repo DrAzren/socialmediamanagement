@@ -46,7 +46,7 @@ function MediaView({ media, className, fit = "cover", poster }: { media: Asset[]
       {m.type === "VIDEO" ? (
         <video key={m.id} src={m.url} poster={poster ?? m.posterUrl ?? undefined} className={cn("size-full", fit === "cover" ? "object-cover" : "object-contain")} muted loop playsInline controls preload="metadata" />
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={m.url} alt="" className={cn("size-full", fit === "cover" ? "object-cover" : "object-contain")} />
       )}
       {media.length > 1 && (
@@ -63,7 +63,7 @@ function MediaView({ media, className, fit = "cover", poster }: { media: Asset[]
 
 function Avatar({ d, size = 36 }: { d: PreviewData; size?: number }) {
   return d.avatarUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
+     
     <img src={d.avatarUrl} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   ) : (
     <div className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-semibold text-white" style={{ width: size, height: size }}>{d.name.slice(0, 1).toUpperCase()}</div>
@@ -159,7 +159,7 @@ function YouTubePreview({ d }: { d: PreviewData }) {
     <div className="overflow-hidden rounded-xl bg-[#0f0f0f] text-white shadow-xl ring-1 ring-white/10">
       <div className="relative aspect-video bg-black">
         {poster ? (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img src={poster} alt="" className="size-full object-cover" />
         ) : <div className="grid size-full place-items-center text-xs text-white/50">YouTube requires a video</div>}
         {v && <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1 text-[11px] font-medium">{v.durationSec ? fmtDur(v.durationSec) : ""}</span>}

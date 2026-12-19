@@ -8,7 +8,7 @@ import { AlertTriangle, BadgeDollarSign, Ban, CheckCircle2, Clapperboard, Coins,
 import { toast } from "sonner";
 import { api, ApiError, errMsg } from "@/lib/client/api";
 import type { Asset } from "@/lib/client/types";
-import { HF_MODELS, HF_TERMINAL, type HFModel } from "@/lib/higgsfield/catalog";
+import { HF_MODELS, HF_TERMINAL } from "@/lib/higgsfield/catalog";
 import { MEDIA_CATEGORIES } from "@/lib/client/categories";
 import { cn, fmtUsd } from "@/lib/client/cn";
 import { fmtMY, relativeTime } from "@/lib/time";
@@ -119,7 +119,7 @@ export function CreativeStudio() {
             {model.needsImage && (
               <Field label="Source image">
                 <div className="flex items-center gap-3">
-                  {source ? <img src={source.url} alt="" className="size-14 rounded-lg object-cover ring-1 ring-border" /> : <div className="grid size-14 place-items-center rounded-lg border border-dashed border-border-strong text-subtle"><ImageIcon className="size-4" /></div>} {/* eslint-disable-line @next/next/no-img-element */}
+                  {source ? <img src={source.url} alt="" className="size-14 rounded-lg object-cover ring-1 ring-border" /> : <div className="grid size-14 place-items-center rounded-lg border border-dashed border-border-strong text-subtle"><ImageIcon className="size-4" /></div>} { }
                   <Button variant="secondary" size="sm" onClick={() => setPicker(true)}>{source ? "Change" : "Choose image"}</Button>
                   <span className="text-[11px] text-subtle">Sent to Higgsfield via a short-lived signed URL.</span>
                 </div>
@@ -254,7 +254,7 @@ function History({ items, loading }: { items?: Generation[]; loading: boolean })
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {g.assets.map((a) => (
                   <div key={a.id} className="group relative overflow-hidden rounded-lg bg-black ring-1 ring-border">
-                    {a.type === "VIDEO" ? <video src={a.url} poster={a.posterUrl ?? undefined} className="aspect-square w-full object-cover" muted loop playsInline onMouseEnter={(e) => e.currentTarget.play()} onMouseLeave={(e) => e.currentTarget.pause()} /> : <img src={a.url} alt="" className="aspect-square w-full object-cover" />} {/* eslint-disable-line @next/next/no-img-element */}
+                    {a.type === "VIDEO" ? <video src={a.url} poster={a.posterUrl ?? undefined} className="aspect-square w-full object-cover" muted loop playsInline onMouseEnter={(e) => e.currentTarget.play()} onMouseLeave={(e) => e.currentTarget.pause()} /> : <img src={a.url} alt="" className="aspect-square w-full object-cover" />} { }
                     <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-gradient-to-t from-black/90 p-1.5 opacity-0 transition-opacity group-hover:opacity-100">
                       <Link href={`/create?media=${a.id}`} className="flex items-center gap-1 rounded bg-violet-500/80 px-1.5 py-0.5 text-[10px]"><PenSquare className="size-3" /> Post</Link>
                       <a href={a.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px]"><ExternalLink className="size-3" /> Open</a>

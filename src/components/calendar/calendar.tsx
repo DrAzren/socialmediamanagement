@@ -1,5 +1,7 @@
 "use client";
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { useMounted } from "@/lib/client/hooks";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -74,6 +76,7 @@ export function ContentCalendar() {
   };
   const title = view === "month" ? format(cursor, "MMMM yyyy") : view === "week" ? `${format(range.from, "d MMM")} – ${format(range.to, "d MMM yyyy")}` : view === "day" ? format(cursor, "EEEE, d MMMM yyyy") : `${format(range.from, "d MMM")} – ${format(range.to, "d MMM yyyy")}`;
 
+  const mounted = useMounted();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
   const onDragStart = (e: DragStartEvent) => setDragging((e.active.data.current as { post: Post }).post);
   const onDragEnd = async (e: DragEndEvent) => {
@@ -146,9 +149,13 @@ export function ContentCalendar() {
         </Card>
       </div>
 
-      <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.16,1,0.3,1)" }}>
-        {dragging && <motion.div initial={{ scale: 1, rotate: 0 }} animate={{ scale: 1.04, rotate: -1.5 }} className="w-56"><PostChip post={dragging} dragging /></motion.div>}
-      </DragOverlay>
+      {/* Portalled to <body>: the animated page wrapper creates a containing block that would offset a fixed overlay. */}
+      {mounted && createPortal(
+        <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.16,1,0.3,1)" }}>
+          {dragging && <motion.div initial={{ scale: 1, rotate: 0 }} animate={{ scale: 1.04, rotate: -1.5 }} className="w-56"><PostChip post={dragging} dragging /></motion.div>}
+        </DragOverlay>,
+        document.body,
+      )}
 
       <PostQuickView post={active} onClose={() => setActive(null)} onChanged={() => { qc.invalidateQueries({ queryKey: ["calendar"] }); qc.invalidateQueries({ queryKey: ["posts"] }); }} router={router} />
     </DndContext>
@@ -175,7 +182,7 @@ function DayCell({ day, inMonth, isToday, posts, onOpen, onMore }: { day: Date; 
   const { setNodeRef, isOver } = useDroppable({ id: `day-${key}`, data: { day: key } });
   const past = startOfDay(day).getTime() < startOfDay(tz(Date.now())).getTime();
   return (
-    <div ref={setNodeRef} className={cn("group relative min-w-0 border-b border-r border-border/70 p-1.5 transition-colors [&:nth-child(7n)]:border-r-0", !inMonth && "bg-black/20", isOver && "bg-violet-500/10 ring-2 ring-inset ring-violet-400/50", past && "bg-black/10")}>
+    <div ref={setNodeRef} data-day={key} className={cn("group relative min-w-0 border-b border-r border-border/70 p-1.5 transition-colors [&:nth-child(7n)]:border-r-0", !inMonth && "bg-black/20", isOver && "bg-violet-500/10 ring-2 ring-inset ring-violet-400/50", past && "bg-black/10")}>
       <div className="mb-1 flex items-center justify-between px-1">
         <span className={cn("grid size-6 place-items-center rounded-full text-xs", isToday ? "bg-gradient-to-br from-violet-500 to-cyan-400 font-semibold text-white" : inMonth ? "text-fg" : "text-subtle")}>{format(day, "d")}</span>
         {!past && (
